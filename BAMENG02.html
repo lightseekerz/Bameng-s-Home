@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bameng Care - Merawat Bameng Setiap Hari</title>
+    <style>
+        /* ==========================================================================
+           1. ROOT VARIABLES & THEME (WARM, COZY, INDIE VIBE)
+           ========================================================================== */
+        :root {
+            --bg-cream: #FFFBF0;
+            --bg-warm: #FDF3E7;
+            --brown-dark: #5C4135;
+            --brown-light: #8B6B5D;
+            --orange-pastel: #FFB38A;
+            --green-sage: #9FB88D;
+            --yellow-warm: #FFD966;
+            --white-trans: rgba(255, 255, 255, 0.8);
+            --shadow-soft: 0 8px 24px rgba(92, 65, 53, 0.1);
+            --shadow-hard: 0 4px 0 rgba(139, 107, 93, 0.3);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 10px;
+            --ui-bg: rgba(255, 255, 255, 0.85);
+            
+            /* Warna Bameng Cream Abu-Abu */
+            --bameng-body: #E6E4E0;
+            --bameng-accent: #B0ACA8; 
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--brown-dark);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ==========================================================================
+           2. UTILITIES & ANIMATIONS
+           ========================================================================== */
+        .hidden { display: none !important; }
+        .glass { background: var(--ui-bg); backdrop-filter: blur(12px); border: 2px solid rgba(255,255,255,0.5); }
+        .btn {
+            background: var(--orange-pastel); color: white; padding: 12px 24px;
+            border-radius: var(--radius-sm); border: none; font-weight: bold; font-size: 16px;
+            box-shadow: 0 4px 0 #E59368; cursor: pointer; transition: all 0.1s;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        .btn:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+        .btn-green { background: var(--green-sage); box-shadow: 0 4px 0 #7D966E; }
+        .btn-green:active { box-shadow: 0 0 0 transparent; }
+        
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02, 0.98); } }
+        @keyframes tailWag { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(15deg); } }
+        @keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.1); } }
+        @keyframes earTwitch { 0%, 100% { transform: rotate(0deg); } 10% { transform: rotate(-10deg); } 20% { transform: rotate(0deg); } }
+        @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes walk { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        @keyframes sunMove { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* ==========================================================================
+           3. SCREEN LAYOUTS
+           ========================================================================== */
+        #app { width: 100%; height: 100%; position: relative; max-width: 600px; background: var(--bg-warm); box-shadow: var(--shadow-soft); overflow: hidden; }
+        
+        /* Opening Screen */
+        #opening-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(180deg, #A8DADC 0%, #FDF3E7 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100;
+            transition: opacity 1s ease-out;
+        }
+        #opening-screen h1 { font-size: 3rem; color: var(--brown-dark); margin-bottom: 10px; animation: float 3s ease-in-out infinite; }
+        #opening-screen p { color: var(--brown-light); margin-bottom: 40px; font-size: 1.2rem; }
+        
+        /* Environment (Sky, Room, Decor) */
+        #environment { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; transition: background 2s; }
+        .env-sun { position: absolute; top: 40px; right: 40px; width: 80px; height: 80px; background: var(--yellow-warm); border-radius: 50%; box-shadow: 0 0 40px var(--yellow-warm); animation: sunMove 60s linear infinite; }
+        .env-window { position: absolute; top: 10%; left: 50%; transform: translateX(-50%); width: 250px; height: 150px; border: 10px solid var(--brown-light); border-radius: 20px; background: rgba(255,255,255,0.3); overflow: hidden;}
+        .env-floor { position: absolute; bottom: 0; left: 0; width: 100%; height: 35%; background: #DEB887; border-top: 10px solid #CDBA96; }
+        .env-carpet { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 80%; height: 80px; background: var(--green-sage); border-radius: 40px; opacity: 0.8;}
+
+        /* Main Game UI */
+        #main-ui { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; }
+        .pointer-events-auto { pointer-events: auto; }
+        
+        /* HUD (Top) */
+        #hud { padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+        .hud-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        .wallet-panel { background: var(--ui-bg); padding: 8px 15px; border-radius: var(--radius-sm); font-weight: bold; display: flex; gap: 15px; box-shadow: var(--shadow-soft); }
+        .wallet-item { display: flex; align-items: center; gap: 5px; }
+        .icon-coin { width: 16px; height: 16px; background: gold; border-radius: 50%; border: 2px solid #DAA520; }
+        .icon-diamond { width: 16px; height: 16px; background: #00FFFF; clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); border: 1px solid #00BFFF;}
+        
+        /* Status Bars */
+        .status-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; max-width: 300px; }
+        .status-bar-wrapper { background: var(--ui-bg); padding: 5px 10px; border-radius: var(--radius-sm); border: 2px solid white; display: flex; flex-direction: column; gap: 4px; }
+        .status-header { display: flex; justify-content: space-between; font-size: 10px; font-weight: bold; text-transform: uppercase;}
+        .progress-bg { width: 100%; height: 8px; background: #EEE; border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 4px; transition: width 0.3s ease, background-color 0.3s ease; }
+
+        /* The Cat (Bameng) */
+        #bameng-container { position: absolute; bottom: 25%; left: 50%; transform: translateX(-50%); width: 200px; height: 200px; z-index: 5; transition: left 1s ease, bottom 1s ease; cursor: pointer;}
+        #bameng-svg { width: 100%; height: 100%; pointer-events: none; }
+        /* SVG Parts Classes - Diubah jadi Cream Abu-abu! */
+        .b-body { fill: var(--bameng-body); stroke: var(--brown-light); stroke-width: 4; }
+        .b-accent { fill: var(--bameng-accent); }
+        .b-outline { stroke: var(--brown-dark); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+        .b-eye { fill: var(--brown-dark); transform-origin: center; animation: blink 4s infinite; }
+        .b-tail { transform-origin: 150px 150px; animation: tailWag 3s ease-in-out infinite; }
+        .b-head-group { transform-origin: 100px 100px; animation: breathe 4s infinite; }
+        .b-ear { transform-origin: bottom center; }
+        .b-ear.left { animation: earTwitch 6s infinite 1s; }
+        .b-ear.right { animation: earTwitch 8s infinite 2s; }
+        
+        /* Speech Bubble */
+        #speech-bubble {
+            position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) scale(0);
+            background: white; padding: 10px 15px; border-radius: 20px; border: 3px solid var(--brown-light);
+            font-size: 14px; font-weight: bold; white-space: nowrap; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-origin: bottom center; z-index: 10; margin-bottom: 10px; opacity: 0;
+        }
+        #speech-bubble::after {
+            content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+            border-width: 10px 10px 0; border-style: solid; border-color: var(--brown-light) transparent transparent transparent;
+        }
+
+        /* Poop Box */
+        #poop-box {
+            position: absolute; bottom: 15%; right: 10%; width: 60px; height: 40px;
+            background: #D2B48C; border: 4px solid #8B4513; border-radius: 5px; z-index: 4;
+            display: flex; justify-content: center; align-items: center; cursor: pointer; display: none;
+        }
+        .poop { font-size: 20px; font-weight: bold; color: #5C4135; }
+
+        /* Navigation (Bottom) */
+        #nav-menu { background: var(--ui-bg); padding: 15px; display: flex; justify-content: space-around; border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg); backdrop-filter: blur(10px); box-shadow: 0 -4px 15px rgba(0,0,0,0.05); z-index: 20;}
+        .nav-btn { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; color: var(--brown-light); cursor: pointer; transition: transform 0.2s, color 0.2s; }
+        .nav-btn:hover, .nav-btn.active { color: var(--brown-dark); transform: translateY(-5px); }
+        .nav-icon { width: 32px; height: 32px; background-color: currentColor; mask-size: cover; -webkit-mask-size: cover; display: inline-block; }
+        .nav-text { font-size: 12px; font-weight: bold; }
+
+        /* Modal Windows */
+        .modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 50; display: flex; justify-content: center; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .modal.active { opacity: 1; pointer-events: auto; }
+        .modal-content { background: var(--bg-cream); width: 100%; height: 80%; border-top-left-radius: 30px; border-top-right-radius: 30px; padding: 20px; display: flex; flex-direction: column; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 -10px 40px rgba(0,0,0,0.2); }
+        .modal.active .modal-content { transform: translateY(0); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed #E0E0E0; padding-bottom: 10px; }
+        .modal-title { font-size: 24px; font-weight: bold; color: var(--brown-dark); }
+        .close-btn { background: #FF6B6B; color: white; width: 36px; height: 36px; border-radius: 50%; border: none; font-weight: bold; font-size: 18px; cursor: pointer; box-shadow: 0 4px 0 #C92A2A; }
+        .close-btn:active { transform: translateY(4px); box-shadow: none; }
+        .modal-body { flex: 1; overflow-y: auto; padding-bottom: 20px; }
+
+        /* Grid Lists (Shop, Inventory, Food) */
+        .item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 15px; }
+        .item-card { background: white; border-radius: var(--radius-md); padding: 15px 10px; text-align: center; box-shadow: var(--shadow-soft); border: 2px solid transparent; transition: all 0.2s; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 160px;}
+        .item-card:hover { border-color: var(--orange-pastel); transform: translateY(-3px); }
+        .item-icon { width: 60px; height: 60px; margin-bottom: 10px; }
+        .item-name { font-size: 12px; font-weight: bold; margin-bottom: 5px; line-height: 1.2; }
+        .item-price { font-size: 12px; color: #F59E0B; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 4px; }
+        .item-btn { margin-top: 8px; width: 100%; padding: 5px; font-size: 11px; }
+
+        /* Chat System */
+        #chat-container { display: flex; flex-direction: column; height: 100%; background: white; border-radius: var(--radius-md); overflow: hidden;}
+        #chat-history { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #F8F9FA;}
+        .chat-msg { max-width: 80%; padding: 10px 15px; border-radius: 15px; font-size: 14px; line-height: 1.4; animation: popIn 0.3s ease; }
+        .chat-ayel { background: var(--green-sage); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .chat-bameng { background: var(--orange-pastel); color: white; align-self: flex-start; border-bottom-left-radius: 2px; }
+        #chat-input-area { display: flex; padding: 10px; background: white; border-top: 1px solid #EEE; }
+        #chat-input { flex: 1; border: 2px solid #EEE; border-radius: 20px; padding: 10px 15px; outline: none; font-family: inherit; }
+        #chat-input:focus { border-color: var(--orange-pastel); }
+        #chat-send { background: var(--orange-pastel); color: white; border: none; border-radius: 50%; width: 40px; height: 40px; margin-left: 10px; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+
+        /* Minigame: Tangkap Tikus */
+        #minigame-area { width: 100%; height: 300px; background: #8EAC50; border-radius: var(--radius-md); position: relative; overflow: hidden; border: 5px solid #5C4135;}
+        .mouse-target { position: absolute; width: 40px; height: 40px; background: #888; border-radius: 50% 50% 50% 10px; cursor: pointer; display: flex; justify-content: center; align-items: center; color: pink; font-weight: bold; font-size: 20px; transition: top 0.5s linear, left 0.5s linear;}
+        .mouse-target::before {content: '^';}
+        .mg-ui { position: absolute; top: 10px; left: 10px; color: white; font-weight: bold; font-size: 18px; text-shadow: 1px 1px 2px black;}
+
+        /* Particles */
+        .particle { position: absolute; pointer-events: none; animation: floatUp 1s ease-out forwards; z-index: 100;}
+        @keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-50px) scale(1.5); opacity: 0; } }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--brown-light); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--brown-dark); }
+
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- 1. OPENING SCREEN -->
+    <div id="opening-screen">
+        <svg width="120" height="120" viewBox="0 0 100 100" style="animation: bounce 2s infinite;">
+            <circle cx="50" cy="50" r="45" fill="var(--bameng-accent)"/>
+            <path d="M25 40 Q50 80 75 40" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <circle cx="35" cy="35" r="5" fill="white"/>
+            <circle cx="65" cy="35" r="5" fill="white"/>
+        </svg>
+        <h1>Bameng Care</h1>
+        <p>Merawat Bameng Setiap Hari.</p>
+        <button class="btn btn-start" id="btn-start">Mulai Bermain</button>
+        <p style="margin-top:20px; font-size: 12px; color: #888;" id="save-status">Mengecek data...</p>
+    </div>
+
+    <!-- 2. ENVIRONMENT -->
+    <div id="environment">
+        <div class="env-sun" id="env-sun"></div>
+        <div class="env-window"></div>
+        <div class="env-floor"></div>
+        <div class="env-carpet"></div>
+    </div>
+
+    <!-- 3. MAIN UI LAYER -->
+    <div id="main-ui">
+        <!-- HUD -->
+        <div id="hud" class="pointer-events-auto">
+            <div class="hud-top">
+                <div class="status-container">
+                    <div class="status-bar-wrapper">
+                        <div class="status-header"><span>Lapar</span><span id="txt-lapar">100%</span></div>
+                        <div class="progress-bg"><div class="progress-fill" id="bar-lapar" style="width: 100%; background: #4CAF50;"></div></div>
+                    </div>
+                    <div class="status-bar-wrapper">
+                        <div class="status-header"><span>Mood</span><span id="txt-mood">100%</span></div>
+                        <div class="progress-bg"><div class="progress-fill" id="bar-mood" style="width: 100%; background: #FF9800;"></div></div>
+                    </div>
+                    <div class="status-bar-wrapper">
+                        <div class="status-header"><span>Energi</span><span id="txt-energi">100%</span></div>
+                        <div class="progress-bg"><div class="progress-fill" id="bar-energi" style="width: 100%; background: #2196F3;"></div></div>
+                    </div>
+                    <div class="status-bar-wrapper">
+                        <div class="status-header"><span>Bersih</span><span id="txt-bersih">100%</span></div>
+                        <div class="progress-bg"><div class="progress-fill" id="bar-bersih" style="width: 100%; background: #00BCD4;"></div></div>
+                    </div>
+                </div>
+                <div class="wallet-panel glass">
+                    <div class="wallet-item"><div class="icon-coin"></div><span id="val-coin">0</span></div>
+                    <div class="wallet-item"><div class="icon-diamond"></div><span id="val-diamond">0</span></div>
+                </div>
+            </div>
+            <div style="display:flex; justify-content: space-between; align-items:center;">
+                <div class="glass" style="padding: 5px 10px; border-radius: 10px; font-size: 12px; font-weight: bold; width: fit-content;">
+                    Lv. <span id="val-level">1</span> | <span id="val-jam">12:00</span>
+                </div>
+                <button class="btn pointer-events-auto" style="padding: 5px 10px; font-size: 12px;" onclick="Game.openModal('statsModal')">Buku Harian</button>
+            </div>
+        </div>
+
+        <!-- NAVIGATION -->
+        <div id="nav-menu" class="pointer-events-auto">
+            <button class="nav-btn" onclick="Game.openModal('foodModal')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v4h-2zm0 6h2v2h-2z"/></svg>
+                <span class="nav-text">Makan</span>
+            </button>
+            <button class="nav-btn" onclick="Game.openModal('bathModal')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 11c0 1.1-.9 2-2 2S3 12.1 3 11s.9-2 2-2 2 .9 2 2zM21 7h-2v4h2V7zm-2-2h-2v11h2V5zm-4 0h-2v11h2V5zm-4 0H9v11h2V5zm10 13H5v-2h16v2z"/></svg>
+                <span class="nav-text">Mandi</span>
+            </button>
+            <button class="nav-btn" onclick="Game.openModal('gameModal')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                <span class="nav-text">Main</span>
+            </button>
+            <button class="nav-btn" onclick="Game.openModal('chatModal')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+                <span class="nav-text">Ngobrol</span>
+            </button>
+            <button class="nav-btn" onclick="Game.openModal('shopModal')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                <span class="nav-text">Toko</span>
+            </button>
+            <button class="nav-btn" onclick="Game.openModal('sleepModal')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4C12.92 3.04 12.46 3 12 3z"/></svg>
+                <span class="nav-text">Tidur</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 4. BAMENG SVG CONTAINER -->
+    <div id="poop-box" onclick="Game.cleanPoop()">💩</div>
+    <div id="bameng-container" class="pointer-events-auto">
+        <div id="speech-bubble">Meow!</div>
+        <svg id="bameng-svg" viewBox="0 0 200 200">
+            <!-- Shadow -->
+            <ellipse cx="100" cy="190" rx="60" ry="10" fill="rgba(0,0,0,0.1)" />
+            <!-- Tail -->
+            <path class="b-outline b-accent b-tail" d="M140 140 Q 180 140 170 90 Q 160 40 180 30" fill="none"/>
+            <!-- Back Legs -->
+            <ellipse class="b-body b-outline b-accent" cx="70" cy="170" rx="15" ry="20" />
+            <ellipse class="b-body b-outline b-accent" cx="130" cy="170" rx="15" ry="20" />
+            <!-- Body -->
+            <ellipse class="b-body b-outline" cx="100" cy="140" rx="55" ry="45" />
+            <!-- Belly patch -->
+            <ellipse cx="100" cy="145" rx="35" ry="25" fill="white" />
+            <!-- Front Legs -->
+            <path class="b-body b-outline" d="M80 140 L 70 185 A 10 10 0 0 0 90 185 L 95 140 Z" />
+            <path class="b-body b-outline" d="M120 140 L 130 185 A 10 10 0 0 1 110 185 L 105 140 Z" />
+            
+            <!-- Head Group (Breathes) -->
+            <g class="b-head-group" id="bameng-head">
+                <!-- Ears -->
+                <path class="b-body b-outline b-accent b-ear left" d="M 60 70 L 40 20 L 90 50 Z" />
+                <path class="b-body b-outline b-accent b-ear right" d="M 140 70 L 160 20 L 110 50 Z" />
+                <!-- Inner Ears -->
+                <path fill="#FFC0CB" class="b-ear left" d="M 62 65 L 48 30 L 82 52 Z" />
+                <path fill="#FFC0CB" class="b-ear right" d="M 138 65 L 152 30 L 118 52 Z" />
+                
+                <!-- Face Base -->
+                <circle class="b-body b-outline" cx="100" cy="85" r="45" />
+                <!-- Patch Corak Kepala Abu-abu -->
+                <path class="b-accent" d="M 55 85 A 45 45 0 0 1 145 85 Q 100 120 55 85 Z" />
+                
+                <!-- Eyes -->
+                <ellipse class="b-eye" cx="75" cy="80" rx="6" ry="8" />
+                <ellipse class="b-eye" cx="125" cy="80" rx="6" ry="8" />
+                <!-- Blushes -->
+                <ellipse cx="65" cy="95" rx="8" ry="4" fill="rgba(255,100,100,0.3)" />
+                <ellipse cx="135" cy="95" rx="8" ry="4" fill="rgba(255,100,100,0.3)" />
+                
+                <!-- Nose & Mouth -->
+                <polygon points="97,90 103,90 100,95" fill="#FFC0CB" />
+                <path d="M 90 100 Q 100 95 100 105 Q 100 95 110 100" fill="none" class="b-outline" stroke-width="2" />
+                <!-- Whiskers -->
+                <line x1="55" y1="85" x2="30" y2="80" class="b-outline" stroke-width="2" />
+                <line x1="55" y1="95" x2="30" y2="100" class="b-outline" stroke-width="2" />
+                <line x1="145" y1="85" x2="170" y2="80" class="b-outline" stroke-width="2" />
+                <line x1="145" y1="95" x2="170" y2="100" class="b-outline" stroke-width="2" />
+            </g>
+            
+            <!-- Accessory Layer (Rendered via JS) -->
+            <g id="acc-layer"></g>
+        </svg>
+    </div>
+
+    <!-- 5. MODALS -->
+    
+    <!-- Food Modal -->
+    <div class="modal" id="foodModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Warung & Dapur</h2>
+                <button class="close-btn" onclick="Game.closeModal('foodModal')">X</button>
+            </div>
+            <div class="modal-body">
+                <div style="display:flex; gap:10px; margin-bottom:15px;">
+                    <button class="btn" style="flex:1" onclick="Game.renderFoodTab('inventory')">Tas Makanan</button>
+                    <button class="btn btn-green" style="flex:1" onclick="Game.renderFoodTab('shop')">Beli Makanan</button>
+                    <button class="btn" style="flex:1; background:var(--brown-light)" onclick="Game.renderFoodTab('kitchen')">Dapur Mix</button>
+                </div>
+                <div id="food-container" class="item-grid"></div>
+                
+                <!-- Kitchen Area (Hidden by default) -->
+                <div id="kitchen-area" class="hidden">
+                    <p style="text-align:center; margin-bottom:10px;">Campurkan 2 makanan untuk hasil baru!</p>
+                    <div style="display:flex; justify-content:center; gap:20px; align-items:center; margin-bottom:20px;">
+                        <div id="k-slot1" class="item-card" style="width:80px; height:80px; justify-content:center;" onclick="Game.selectKitchenSlot(1)">Pilih</div>
+                        <div style="font-size:24px; font-weight:bold;">+</div>
+                        <div id="k-slot2" class="item-card" style="width:80px; height:80px; justify-content:center;" onclick="Game.selectKitchenSlot(2)">Pilih</div>
+                        <div style="font-size:24px; font-weight:bold;">=</div>
+                        <button class="btn btn-green" onclick="Game.cook()">Masak!</button>
+                    </div>
+                    <div id="kitchen-inventory" class="item-grid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shop (Accessories & Deco) Modal -->
+    <div class="modal" id="shopModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Toko Bameng</h2>
+                <button class="close-btn" onclick="Game.closeModal('shopModal')">X</button>
+            </div>
+            <div class="modal-body">
+                <div style="display:flex; gap:10px; margin-bottom:15px;">
+                    <button class="btn" style="flex:1" onclick="Game.renderShop('acc')">Aksesoris</button>
+                    <button class="btn btn-green" style="flex:1" onclick="Game.renderShop('wardrobe')">Lemari Bameng</button>
+                </div>
+                <div id="shop-container" class="item-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Modal -->
+    <div class="modal" id="gameModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Area Bermain</h2>
+                <button class="close-btn" onclick="Game.closeModal('gameModal')">X</button>
+            </div>
+            <div class="modal-body" style="display:flex; flex-direction:column; gap:15px;">
+                <button class="btn" style="width:100%; padding:20px; font-size:18px;" onclick="Minigame.start('tikus')">🐭 Tangkap Tikus</button>
+                <div id="minigame-area" class="hidden">
+                    <div class="mg-ui">Skor: <span id="mg-score">0</span> | Waktu: <span id="mg-time">30</span></div>
+                    <!-- Mouse injected here -->
+                </div>
+                <button class="btn btn-green" style="width:100%; padding:20px; font-size:18px;" onclick="Game.elusBameng()">🖐 Elus Bameng (Kenyamanan +)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Modal -->
+    <div class="modal" id="chatModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Ngobrol sama Bameng</h2>
+                <button class="close-btn" onclick="Game.closeModal('chatModal')">X</button>
+            </div>
+            <div class="modal-body" style="padding:0; overflow:hidden;">
+                <div id="chat-container">
+                    <div id="chat-history">
+                        <div class="chat-msg chat-bameng">Meow! Ayel mau ngobrol apa hari ini?</div>
+                    </div>
+                    <div id="chat-input-area">
+                        <input type="text" id="chat-input" placeholder="Tulis pesan untuk Bameng..." autocomplete="off">
+                        <button id="chat-send" onclick="Game.sendChat()">➤</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bath Modal -->
+    <div class="modal" id="bathModal">
+        <div class="modal-content" style="height: 50%;">
+            <div class="modal-header">
+                <h2 class="modal-title">Kamar Mandi</h2>
+                <button class="close-btn" onclick="Game.closeModal('bathModal')">X</button>
+            </div>
+            <div class="modal-body" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px;">
+                <p style="text-align:center; color:#666;">Gosok Bameng dengan sabun lalu bilas!</p>
+                <button class="btn btn-green" style="padding:20px; font-size:24px; width:80%;" onclick="Game.bathAction()">🛁 Mandikan Bameng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sleep Modal -->
+    <div class="modal" id="sleepModal">
+        <div class="modal-content" style="height: 40%; background: #2C3E50; color:white;">
+            <div class="modal-header" style="border-bottom:none;">
+                <h2 class="modal-title" style="color:white;">Waktu Tidur</h2>
+                <button class="close-btn" onclick="Game.closeModal('sleepModal')">X</button>
+            </div>
+            <div class="modal-body" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                <button id="btn-sleep" class="btn" style="background:#34495E; color:white; padding:20px; font-size:20px; width:80%;" onclick="Game.toggleSleep()">Matikan Lampu & Tidur</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats/Diary Modal -->
+    <div class="modal" id="statsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Buku Harian Bameng</h2>
+                <button class="close-btn" onclick="Game.closeModal('statsModal')">X</button>
+            </div>
+            <div class="modal-body" style="line-height:1.6;">
+                <h3 style="margin-bottom:10px;">Statistik Ayel</h3>
+                <ul style="list-style:none; padding:10px; background:#f9f9f9; border-radius:10px; margin-bottom:20px;" id="stats-list">
+                    <!-- Injected via JS -->
+                </ul>
+                <h3 style="margin-bottom:10px;">Prestasi (Achievements)</h3>
+                <div id="achievements-list" style="display:flex; flex-direction:column; gap:10px;">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Audio Synthesis Engine (No External Assets) -->
+<script>
+    const AudioEngine = {
+        ctx: null,
+        init() {
+            if(!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        },
+        playTone(freq, type, duration, vol=0.1) {
+            if(!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type; osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+            osc.connect(gain); gain.connect(this.ctx.destination);
+            osc.start(); osc.stop(this.ctx.currentTime + duration);
+        },
+        meow() {
+            this.init();
+            this.playTone(600, 'sine', 0.1, 0.05);
+            setTimeout(() => this.playTone(800, 'sine', 0.3, 0.05), 100);
+        },
+        click() { this.init(); this.playTone(1000, 'triangle', 0.05, 0.02); },
+        coin() { this.init(); this.playTone(1500, 'square', 0.1, 0.03); setTimeout(() => this.playTone(2000, 'square', 0.2, 0.03), 100); },
+        purr() { 
+            this.init();
+            for(let i=0; i<5; i++) {
+                setTimeout(() => this.playTone(100 + Math.random()*50, 'sawtooth', 0.2, 0.02), i*200);
+            }
+        }
+    };
+
+    /* ==========================================================================
+       DATA BANKS (Generative architecture to save space but maximize content)
+       ========================================================================== */
+    const Data = {
+        foods: [
+            { id: 'f1', name: 'Air Putih', price: 5, energy: 5, health: 2, hunger: 2, icon: '💧' },
+            { id: 'f2', name: 'Susu Kambing', price: 20, energy: 10, health: 10, hunger: 15, icon: '🥛' },
+            { id: 'f3', name: 'Kerupuk Ikan', price: 15, energy: 5, health: -1, hunger: 10, icon: '🍘' },
+            { id: 'f4', name: 'Ikan Bakar', price: 35, energy: 15, health: 5, hunger: 30, icon: '🐟' },
+            { id: 'f5', name: 'Salmon Goreng', price: 50, energy: 20, health: 15, hunger: 40, icon: '🍣' },
+            { id: 'f6', name: 'Ayam Geprek', price: 40, energy: 30, health: -5, hunger: 45, icon: '🍗' },
+            { id: 'f7', name: 'Semur Tuna', price: 60, energy: 25, health: 20, hunger: 50, icon: '🍲' },
+            { id: 'f8', name: 'Sushi', price: 80, energy: 15, health: 25, hunger: 35, icon: '🍙' },
+            { id: 'f9', name: 'Mie Gacoan Lv 0', price: 25, energy: 40, health: -10, hunger: 30, icon: '🍜' },
+            { id: 'f10', name: 'Sup Ikan', price: 45, energy: 10, health: 30, hunger: 35, icon: '🥣' },
+            { id: 'f11', name: 'Bakso Salmon', price: 55, energy: 20, health: 10, hunger: 40, icon: '🍡' },
+            { id: 'f12', name: 'Fish Nugget', price: 30, energy: 15, health: 5, hunger: 25, icon: '🧆' },
+            { id: 'f13', name: 'Steak Tuna', price: 100, energy: 50, health: 40, hunger: 80, icon: '🥩' },
+            { id: 'f14', name: 'Es Krim Tuna', price: 40, energy: 10, health: 5, hunger: 15, icon: '🍦' },
+            { id: 'f15', name: 'Churu Premium', price: 150, energy: 100, health: 100, hunger: 100, icon: '🪄' }
+        ],
+        accessories: [
+            // Generated dynamically in JS to hit 40+ requirement
+        ],
+        recipes: {
+            'f1_f4': { name: 'Sup Ikan Mentah', icon: '🍲', hunger: 40 },
+            'f4_f2': { name: 'Susu Rasa Ikan', icon: '🥛', hunger: 35 },
+            'f7_f5': { name: 'Pesta Seafood', icon: '🍱', hunger: 100 },
+            'f9_f2': { name: 'Mie Susu Aneh', icon: '🍜', hunger: 50, health: -20 },
+            // Fallback for others
+        },
+        dialogs: [
+            "Ayel...", "Aku lapar...", "Aku mau tuna...", "Ayo main.", "Aku sayang Ayel.", "Aku ngantuk.", 
+            "Aku mau dielus.", "Kasih aku ikan dong.", "Hari ini seru.", "Aku senang kamu datang.", 
+            "Aku kangen.", "Jangan tinggalin aku lama ya.", "Meow?", "(Bisu) Brrrtt...", "*menguap*", "Mew!"
+        ],
+        achievements: [
+            { id: 'a1', title: 'Pemilik Baru', desc: 'Mulai merawat Bameng', req: (s) => true },
+            { id: 'a2', title: 'Si Doyan Makan', desc: 'Beri makan 10 kali', req: (s) => s.stats.totalMakan >= 10 },
+            { id: 'a3', title: 'Tukang Bersih', desc: 'Bersihkan poop 5 kali', req: (s) => s.stats.totalPoop >= 5 },
+            { id: 'a4', title: 'Sultan Meow', desc: 'Kumpulkan 1000 Koin', req: (s) => s.wallet.coins >= 1000 },
+            { id: 'a5', title: 'Sahabat Sejati', desc: 'Level 10', req: (s) => s.level >= 10 }
+        ]
+    };
+
+    // Generate 40 Accessories procedurally
+    const accTypes = ['Pita', 'Topi', 'Kacamata', 'Kalung'];
+    const accColors = ['Biru', 'Pink', 'Merah', 'Kuning', 'Hijau', 'Hitam', 'Putih', 'Emas', 'Perak', 'Ungu'];
+    let accId = 1;
+    accTypes.forEach(type => {
+        accColors.forEach(color => {
+            let svg = '';
+            let yOffset = 0;
+            if(type === 'Pita') { svg = `<path d="M90 120 L80 110 L80 130 Z M110 120 L120 110 L120 130 Z M95 115 h10 v10 h-10 Z" fill="${color.toLowerCase()}" stroke="black" stroke-width="1"/>`; }
+            else if(type === 'Topi') { svg = `<path d="M70 40 Q100 10 130 40 L140 40 L60 40 Z" fill="${color.toLowerCase()}" stroke="black" stroke-width="1"/>`; yOffset = -40; }
+            else if(type === 'Kacamata') { svg = `<circle cx="75" cy="80" r="12" fill="none" stroke="${color.toLowerCase()}" stroke-width="3"/><circle cx="125" cy="80" r="12" fill="none" stroke="${color.toLowerCase()}" stroke-width="3"/><line x1="87" y1="80" x2="113" y2="80" stroke="${color.toLowerCase()}" stroke-width="3"/>`; }
+            else if(type === 'Kalung') { svg = `<path d="M 75 115 Q 100 130 125 115" fill="none" stroke="${color.toLowerCase()}" stroke-width="4"/><circle cx="100" cy="125" r="5" fill="gold"/>`; }
+            
+            // Fix color names for CSS
+            let cssColor = color.toLowerCase();
+            if(cssColor==='merah') cssColor='red'; if(cssColor==='kuning') cssColor='yellow'; if(cssColor==='hijau') cssColor='green'; if(cssColor==='hitam') cssColor='black'; if(cssColor==='putih') cssColor='white'; if(cssColor==='emas') cssColor='gold'; if(cssColor==='perak') cssColor='silver'; if(cssColor==='ungu') cssColor='purple'; if(cssColor==='biru') cssColor='blue';
+            
+            Data.accessories.push({
+                id: 'acc' + accId++,
+                name: `${type} ${color}`,
+                price: 100 + Math.floor(Math.random() * 200),
+                type: type.toLowerCase(),
+                render: svg.replace(/fill="[^"]+"/g, `fill="${cssColor}"`).replace(/stroke="[^"]+"/g, `stroke="${cssColor}"`)
+            });
+        });
+    });
+
+    /* ==========================================================================
+       CORE GAME LOGIC & STATE
+       ========================================================================== */
+    const State = {
+        stats: { lapar: 50, mood: 50, energi: 100, bersih: 100, poop: 0 },
+        wallet: { coins: 999999999, diamonds: 999999999 }, // UNLIMITED DEFAULT
+        inventory: { foods: { 'f1': 5, 'f2': 2 }, accessories: [] },
+        equipped: { topi: null, pita: null, kacamata: null, kalung: null },
+        level: 1,
+        xp: 0,
+        isSleeping: false,
+        lastLogin: Date.now(),
+        stats_tracker: { totalMakan: 0, totalPoop: 0, totalElus: 0, totalMain: 0 },
+        achieved: []
+    };
+
+    const Config = {
+        decayRate: 0.05, // How fast stats drop per tick (1 tick = 1 sec)
+        maxStat: 100,
+        tickRate: 1000
+    };
+
+    let gameLoop;
+    let uiLoop;
+
+    const Game = {
+        init() {
+            this.load();
+            this.bindEvents();
+            document.getElementById('btn-start').addEventListener('click', () => {
+                AudioEngine.click();
+                document.getElementById('opening-screen').style.opacity = 0;
+                setTimeout(() => {
+                    document.getElementById('opening-screen').classList.add('hidden');
+                    this.startLoop();
+                    this.greet();
+                }, 1000);
+            });
+            this.updateUI();
+            this.renderAccessories();
+        },
+
+        startLoop() {
+            // Logic Tick
+            gameLoop = setInterval(() => {
+                let offTimeFactor = 1;
+                // Offline progress calc could go here if needed, keeping simple for now
+                if(!State.isSleeping) {
+                    State.stats.lapar -= Config.decayRate * 2;
+                    State.stats.mood -= Config.decayRate;
+                    State.stats.energi -= Config.decayRate;
+                    State.stats.bersih -= Config.decayRate * 0.5;
+                } else {
+                    State.stats.energi += Config.decayRate * 5;
+                    State.stats.lapar -= Config.decayRate * 0.5; // slow hunger while sleep
+                    if(State.stats.energi >= 100) {
+                        State.stats.energi = 100;
+                        this.toggleSleep(); // Auto wake up
+                        this.showSpeech("Aku sudah bangun!");
+                    }
+                }
+                
+                // Boundaries
+                for(let key in State.stats) {
+                    if(key !== 'poop') {
+                        if(State.stats[key] < 0) State.stats[key] = 0;
+                        if(State.stats[key] > 100) State.stats[key] = 100;
+                    }
+                }
+
+                // Check Poop
+                if(State.stats.poop >= 100) {
+                    document.getElementById('poop-box').style.display = 'flex';
+                    State.stats.mood -= Config.decayRate * 2; // Smells bad
+                    State.stats.bersih -= Config.decayRate * 2;
+                }
+
+                // Check leveling
+                if(State.xp >= State.level * 100) {
+                    State.xp -= State.level * 100;
+                    State.level++;
+                    this.showSpeech(`Yeay! Bameng naik level ${State.level}!`);
+                    AudioEngine.coin();
+                }
+
+                this.checkAchievements();
+                this.save();
+            }, Config.tickRate);
+
+            // Fast UI Render Tick
+            uiLoop = setInterval(() => {
+                this.updateUI();
+                this.updateEnvironment();
+                this.randomIdleBehavior();
+            }, 100);
+        },
+
+        updateUI() {
+            // Bars
+            document.getElementById('bar-lapar').style.width = State.stats.lapar + '%';
+            document.getElementById('txt-lapar').innerText = Math.floor(State.stats.lapar) + '%';
+            document.getElementById('bar-lapar').style.background = State.stats.lapar < 30 ? '#F44336' : '#4CAF50';
+
+            document.getElementById('bar-mood').style.width = State.stats.mood + '%';
+            document.getElementById('txt-mood').innerText = Math.floor(State.stats.mood) + '%';
+            document.getElementById('bar-mood').style.background = State.stats.mood < 30 ? '#F44336' : '#FF9800';
+
+            document.getElementById('bar-energi').style.width = State.stats.energi + '%';
+            document.getElementById('txt-energi').innerText = Math.floor(State.stats.energi) + '%';
+            document.getElementById('bar-energi').style.background = State.stats.energi < 30 ? '#F44336' : '#2196F3';
+
+            document.getElementById('bar-bersih').style.width = State.stats.bersih + '%';
+            document.getElementById('txt-bersih').innerText = Math.floor(State.stats.bersih) + '%';
+            document.getElementById('bar-bersih').style.background = State.stats.bersih < 30 ? '#F44336' : '#00BCD4';
+
+            // Wallet & Level (format to K/M if too large to fit well)
+            let displayCoin = State.wallet.coins > 999999 ? (State.wallet.coins/1000000).toFixed(1) + 'M' : State.wallet.coins;
+            let displayDia = State.wallet.diamonds > 999999 ? (State.wallet.diamonds/1000000).toFixed(1) + 'M' : State.wallet.diamonds;
+            
+            document.getElementById('val-coin').innerText = displayCoin;
+            document.getElementById('val-diamond').innerText = displayDia;
+            document.getElementById('val-level').innerText = State.level;
+
+            // Time
+            let d = new Date();
+            document.getElementById('val-jam').innerText = d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+        },
+
+        updateEnvironment() {
+            let hour = new Date().getHours();
+            let env = document.getElementById('environment');
+            if(State.isSleeping || (hour >= 18 || hour < 6)) {
+                env.style.background = 'linear-gradient(180deg, #2C3E50 0%, #34495E 100%)';
+                document.getElementById('env-sun').style.background = '#F1C40F'; // Moon-ish
+                document.getElementById('env-sun').style.boxShadow = '0 0 20px #FFF';
+            } else {
+                env.style.background = 'linear-gradient(180deg, #A8DADC 0%, #FDF3E7 100%)';
+                document.getElementById('env-sun').style.background = 'var(--yellow-warm)';
+                document.getElementById('env-sun').style.boxShadow = '0 0 40px var(--yellow-warm)';
+            }
+        },
+
+        randomIdleBehavior() {
+            if(State.isSleeping) return;
+            if(Math.random() < 0.001) {
+                let diag = Data.dialogs[Math.floor(Math.random() * Data.dialogs.length)];
+                this.showSpeech(diag);
+                AudioEngine.meow();
+            }
+            if(Math.random() < 0.005) {
+                let cat = document.getElementById('bameng-container');
+                cat.style.transform = `translateX(-50%) translateY(-10px)`;
+                setTimeout(() => cat.style.transform = `translateX(-50%) translateY(0)`, 200);
+            }
+        },
+
+        showSpeech(text) {
+            let bubble = document.getElementById('speech-bubble');
+            bubble.innerText = text;
+            bubble.style.transform = 'translateX(-50%) scale(1)';
+            bubble.style.opacity = '1';
+            setTimeout(() => {
+                bubble.style.transform = 'translateX(-50%) scale(0)';
+                bubble.style.opacity = '0';
+            }, 3000);
+        },
+
+        save() {
+            State.lastLogin = Date.now();
+            localStorage.setItem('bameng_save', JSON.stringify(State));
+        },
+
+        load() {
+            let saved = localStorage.getItem('bameng_save');
+            if(saved) {
+                let parsed = JSON.parse(saved);
+                Object.assign(State, parsed);
+                
+                // --- CHEAT SULTAN AUTO-APPLY OVERRIDE ---
+                State.wallet.coins = 999999999;
+                State.wallet.diamonds = 999999999;
+                // ----------------------------------------
+                
+                document.getElementById('save-status').innerText = "Data ditemukan. Cheat Sultan Aktif!";
+                
+                // Calc offline time
+                let diff = (Date.now() - State.lastLogin) / 1000; // in seconds
+                if(diff > 3600) {
+                    State.stats.lapar = Math.max(0, State.stats.lapar - 50);
+                    State.stats.mood = Math.max(0, State.stats.mood - 50);
+                    this.showSpeech("Ayel! Aku kangen, lapar sekali...");
+                }
+            } else {
+                document.getElementById('save-status').innerText = "Data baru dibuat. Selamat datang, Sultan Ayel!";
+            }
+        },
+
+        greet() {
+            if(State.stats.lapar < 30) {
+                this.showSpeech("Ayel, aku sangat lapar...");
+            } else {
+                this.showSpeech("Halo Ayel! Ayo main!");
+            }
+            AudioEngine.meow();
+        },
+
+        // --- INTERACTIONS ---
+
+        elusBameng() {
+            if(State.isSleeping) return;
+            AudioEngine.purr();
+            State.stats.mood += 5;
+            State.xp += 2;
+            State.stats_tracker.totalElus++;
+            this.showSpeech("Prrrrr.... enak...");
+            this.createParticle('❤️', document.getElementById('bameng-container'));
+        },
+
+        cleanPoop() {
+            AudioEngine.click();
+            State.stats.poop = 0;
+            State.stats_tracker.totalPoop++;
+            State.wallet.coins += 5; // Reward for cleaning
+            State.xp += 5;
+            document.getElementById('poop-box').style.display = 'none';
+            this.showSpeech("Meow! Bersih deh.");
+        },
+
+        bathAction() {
+            AudioEngine.click();
+            State.stats.bersih = 100;
+            State.stats.mood += 10;
+            State.xp += 10;
+            this.showSpeech("Brrr... Segar!");
+            this.closeModal('bathModal');
+            // Bubble particles
+            for(let i=0; i<10; i++){
+                setTimeout(()=>this.createParticle('🫧', document.getElementById('bameng-container')), i*100);
+            }
+        },
+
+        toggleSleep() {
+            AudioEngine.click();
+            State.isSleeping = !State.isSleeping;
+            let btn = document.getElementById('btn-sleep');
+            if(State.isSleeping) {
+                btn.innerText = "Bangunkan Bameng";
+                this.showSpeech("Zzz...");
+                document.getElementById('bameng-svg').style.transform = 'rotate(-90deg) scale(0.8)';
+            } else {
+                btn.innerText = "Matikan Lampu & Tidur";
+                document.getElementById('bameng-svg').style.transform = 'rotate(0deg) scale(1)';
+                this.showSpeech("Hoam... Selamat pagi!");
+            }
+            this.updateEnvironment();
+        },
+
+        feed(foodId) {
+            let food = Data.foods.find(f => f.id === foodId) || Data.recipes[foodId];
+            if(!food) return;
+
+            if(State.inventory.foods[foodId] > 0) {
+                State.inventory.foods[foodId]--;
+                State.stats.lapar += food.hunger || 0;
+                State.stats.energi += food.energy || 0;
+                State.stats.mood += food.health || 0; 
+                State.stats.poop += (food.hunger || 10) * 0.5; 
+                
+                State.stats_tracker.totalMakan++;
+                State.xp += 10;
+                
+                AudioEngine.click();
+                this.showSpeech(`Nyam nyam! ${food.name} enak!`);
+                this.createParticle(food.icon, document.getElementById('bameng-container'));
+                
+                this.renderFoodTab('inventory'); 
+            }
+        },
+
+        buyFood(foodId) {
+            let food = Data.foods.find(f => f.id === foodId);
+            if(State.wallet.coins >= food.price) {
+                State.wallet.coins -= food.price;
+                State.inventory.foods[foodId] = (State.inventory.foods[foodId] || 0) + 1;
+                AudioEngine.coin();
+                this.renderFoodTab('shop');
+            } else {
+                alert("Koin Ayel tidak cukup!");
+            }
+        },
+
+        buyAcc(accId) {
+            let acc = Data.accessories.find(a => a.id === accId);
+            if(State.inventory.accessories.includes(accId)) {
+                alert("Ayel sudah punya ini!"); return;
+            }
+            if(State.wallet.coins >= acc.price) {
+                State.wallet.coins -= acc.price;
+                State.inventory.accessories.push(accId);
+                AudioEngine.coin();
+                this.renderShop('acc');
+            } else {
+                alert("Koin Ayel tidak cukup!");
+            }
+        },
+
+        equipAcc(accId) {
+            let acc = Data.accessories.find(a => a.id === accId);
+            if(acc) {
+                if(State.equipped[acc.type] === accId) {
+                    State.equipped[acc.type] = null;
+                } else {
+                    State.equipped[acc.type] = accId;
+                }
+                AudioEngine.click();
+                this.renderAccessories();
+                this.renderShop('wardrobe');
+            }
+        },
+
+        renderAccessories() {
+            let layer = document.getElementById('acc-layer');
+            layer.innerHTML = '';
+            for(let key in State.equipped) {
+                let accId = State.equipped[key];
+                if(accId) {
+                    let acc = Data.accessories.find(a => a.id === accId);
+                    if(acc) layer.innerHTML += acc.render;
+                }
+            }
+        },
+
+        // --- KITCHEN SYSTEM ---
+        kSlots: [null, null],
+        selectKitchenSlot(slot) {
+            let invList = "Ketik ID Makanan dari Tas:\n";
+            for(let key in State.inventory.foods) {
+                if(State.inventory.foods[key] > 0) {
+                    let f = Data.foods.find(x => x.id === key);
+                    if(f) invList += `${f.id} : ${f.name} (Ada ${State.inventory.foods[key]})\n`;
+                }
+            }
+            let choice = prompt(invList);
+            if(choice && State.inventory.foods[choice] > 0) {
+                let f = Data.foods.find(x => x.id === choice);
+                this.kSlots[slot-1] = f;
+                document.getElementById('k-slot'+slot).innerHTML = `<div style="font-size:30px;">${f.icon}</div><div style="font-size:10px;">${f.name}</div>`;
+            }
+        },
+        cook() {
+            if(this.kSlots[0] && this.kSlots[1]) {
+                AudioEngine.purr();
+                let combo1 = this.kSlots[0].id + '_' + this.kSlots[1].id;
+                let combo2 = this.kSlots[1].id + '_' + this.kSlots[0].id;
+                let res = Data.recipes[combo1] || Data.recipes[combo2];
+                
+                State.inventory.foods[this.kSlots[0].id]--;
+                State.inventory.foods[this.kSlots[1].id]--;
+
+                if(res) {
+                    alert(`Berhasil! Kamu membuat ${res.name} ${res.icon}`);
+                    let resId = Data.recipes[combo1] ? combo1 : combo2;
+                    State.inventory.foods[resId] = (State.inventory.foods[resId] || 0) + 1;
+                } else {
+                    alert("Gagal! Masakan hancur jadi abu...");
+                    this.createParticle('💨', document.getElementById('bameng-container'));
+                }
+                
+                this.kSlots = [null, null];
+                document.getElementById('k-slot1').innerHTML = 'Pilih';
+                document.getElementById('k-slot2').innerHTML = 'Pilih';
+                this.renderFoodTab('kitchen'); 
+            }
+        },
+
+        // --- CHAT SYSTEM ---
+        sendChat() {
+            let input = document.getElementById('chat-input');
+            let text = input.value.trim();
+            if(text === '') return;
+            
+            let hist = document.getElementById('chat-history');
+            hist.innerHTML += `<div class="chat-msg chat-ayel">${text}</div>`;
+            input.value = '';
+
+            // Secret Codes
+            if(text.toUpperCase() === 'I LOVE BAMENG') {
+                State.wallet.diamonds += 10;
+                text = "SECRET CODE! Dapet 10 Diamond!";
+            } else if(text.toUpperCase() === 'AYELBESTOWNER') {
+                State.wallet.coins = 999999999;
+                State.wallet.diamonds = 999999999;
+                text = "CHEAT AKTIF! Sultan Ayel datang! Koin dan Diamond max!";
+            }
+
+            // Simple AI Logic
+            setTimeout(() => {
+                let reply = "Meow!";
+                let tLower = text.toLowerCase();
+                if(tLower.includes('lapar') || tLower.includes('makan')) reply = "Iya nih, Bameng mau tuna dong Ayel...";
+                else if(tLower.includes('main')) reply = "Ayo main tangkap tikus!";
+                else if(tLower.includes('sayang') || tLower.includes('cinta')) reply = "Bameng juga sayang banget sama Ayel! ❤️";
+                else if(tLower.includes('tidur')) reply = "Zzz... Bameng ngantuk...";
+                else reply = Data.dialogs[Math.floor(Math.random()*Data.dialogs.length)];
+                
+                hist.innerHTML += `<div class="chat-msg chat-bameng">${reply}</div>`;
+                hist.scrollTop = hist.scrollHeight;
+                AudioEngine.meow();
+            }, 500);
+        },
+
+        // --- UTILS & UI ---
+        openModal(id) {
+            AudioEngine.click();
+            document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            if(id === 'foodModal') this.renderFoodTab('inventory');
+            if(id === 'shopModal') this.renderShop('acc');
+            if(id === 'statsModal') this.renderStats();
+        },
+        closeModal(id) {
+            AudioEngine.click();
+            document.getElementById(id).classList.remove('active');
+            if(id === 'gameModal') Minigame.stop();
+        },
+
+        renderFoodTab(tab) {
+            let container = document.getElementById('food-container');
+            let kArea = document.getElementById('kitchen-area');
+            container.innerHTML = '';
+            
+            if(tab === 'kitchen') {
+                container.classList.add('hidden');
+                kArea.classList.remove('hidden');
+                let kInv = document.getElementById('kitchen-inventory');
+                kInv.innerHTML = '';
+                for(let key in State.inventory.foods) {
+                    if(State.inventory.foods[key] > 0) {
+                        let f = Data.foods.find(x => x.id === key) || Data.recipes[key];
+                        if(f) kInv.innerHTML += `<div class="item-card"><div class="item-icon" style="font-size:40px">${f.icon}</div><div class="item-name">${f.name}</div><div class="item-price">x${State.inventory.foods[key]}</div></div>`;
+                    }
+                }
+                return;
+            } else {
+                container.classList.remove('hidden');
+                kArea.classList.add('hidden');
+            }
+
+            if(tab === 'shop') {
+                Data.foods.forEach(f => {
+                    container.innerHTML += `
+                        <div class="item-card" onclick="Game.buyFood('${f.id}')">
+                            <div class="item-icon" style="font-size:40px;">${f.icon}</div>
+                            <div class="item-name">${f.name}</div>
+                            <div class="item-price"><div class="icon-coin" style="width:12px;height:12px;"></div> ${f.price}</div>
+                            <button class="btn btn-green item-btn">Beli</button>
+                        </div>`;
+                });
+            } else if(tab === 'inventory') {
+                let hasItems = false;
+                for(let key in State.inventory.foods) {
+                    if(State.inventory.foods[key] > 0) {
+                        hasItems = true;
+                        let f = Data.foods.find(x => x.id === key) || Data.recipes[key];
+                        if(f) {
+                            container.innerHTML += `
+                                <div class="item-card" onclick="Game.feed('${key}')">
+                                    <div class="item-icon" style="font-size:40px;">${f.icon}</div>
+                                    <div class="item-name">${f.name}</div>
+                                    <div class="item-price">Sisa: ${State.inventory.foods[key]}</div>
+                                    <button class="btn item-btn">Makan</button>
+                                </div>`;
+                        }
+                    }
+                }
+                if(!hasItems) container.innerHTML = `<p style="grid-column: 1/-1; text-align:center; padding:20px;">Tas makanan kosong. Beli di toko!</p>`;
+            }
+        },
+
+        renderShop(tab) {
+            let container = document.getElementById('shop-container');
+            container.innerHTML = '';
+            
+            if(tab === 'acc') {
+                Data.accessories.forEach(a => {
+                    let owned = State.inventory.accessories.includes(a.id);
+                    container.innerHTML += `
+                        <div class="item-card" onclick="Game.buyAcc('${a.id}')" style="opacity: ${owned?0.5:1}">
+                            <div class="item-icon"><svg viewBox="0 0 200 200" width="100%" height="100%">${a.render}</svg></div>
+                            <div class="item-name">${a.name}</div>
+                            <div class="item-price">${owned ? 'Dimiliki' : `<div class="icon-coin" style="width:12px;height:12px;"></div> ${a.price}`}</div>
+                        </div>`;
+                });
+            } else if(tab === 'wardrobe') {
+                State.inventory.accessories.forEach(accId => {
+                    let a = Data.accessories.find(x => x.id === accId);
+                    if(a) {
+                        let isEquipped = Object.values(State.equipped).includes(accId);
+                        container.innerHTML += `
+                            <div class="item-card" style="border-color: ${isEquipped ? 'var(--orange-pastel)' : 'transparent'}" onclick="Game.equipAcc('${a.id}')">
+                                <div class="item-icon"><svg viewBox="0 0 200 200" width="100%" height="100%">${a.render}</svg></div>
+                                <div class="item-name">${a.name}</div>
+                                <div class="item-price" style="color: ${isEquipped ? 'green' : '#666'}">${isEquipped ? 'Dipakai' : 'Simpan'}</div>
+                            </div>`;
+                    }
+                });
+                if(State.inventory.accessories.length === 0) container.innerHTML = `<p style="grid-column: 1/-1; text-align:center;">Lemari kosong.</p>`;
+            }
+        },
+
+        renderStats() {
+            let list = document.getElementById('stats-list');
+            list.innerHTML = `
+                <li>🐟 Total Makan: <b>${State.stats_tracker.totalMakan}</b> kali</li>
+                <li>💩 Total Poop Dibersihkan: <b>${State.stats_tracker.totalPoop}</b> kali</li>
+                <li>❤️ Total Dielus: <b>${State.stats_tracker.totalElus}</b> kali</li>
+                <li>🎮 Total Main: <b>${State.stats_tracker.totalMain}</b> kali</li>
+            `;
+
+            let achList = document.getElementById('achievements-list');
+            achList.innerHTML = '';
+            Data.achievements.forEach(a => {
+                let unlocked = State.achieved.includes(a.id);
+                achList.innerHTML += `
+                    <div style="background: ${unlocked ? '#FFF3E0' : '#EEE'}; padding:10px; border-radius:10px; display:flex; align-items:center; gap:10px; opacity: ${unlocked?1:0.6}">
+                        <div style="font-size:24px;">${unlocked ? '🏆' : '🔒'}</div>
+                        <div>
+                            <div style="font-weight:bold; color:var(--brown-dark)">${a.title}</div>
+                            <div style="font-size:12px; color:var(--brown-light)">${a.desc}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        },
+
+        checkAchievements() {
+            Data.achievements.forEach(a => {
+                if(!State.achieved.includes(a.id) && a.req(State)) {
+                    State.achieved.push(a.id);
+                    State.wallet.diamonds += 5; // Reward
+                    this.showSpeech(`🏆 Pencapaian baru: ${a.title}!`);
+                    AudioEngine.coin();
+                }
+            });
+        },
+
+        createParticle(char, parent) {
+            let el = document.createElement('div');
+            el.className = 'particle';
+            el.innerText = char;
+            el.style.left = (Math.random() * 80 + 10) + '%';
+            el.style.top = (Math.random() * 50 + 20) + '%';
+            el.style.fontSize = (Math.random() * 10 + 20) + 'px';
+            parent.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+        },
+
+        bindEvents() {
+            document.getElementById('chat-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') Game.sendChat();
+            });
+            document.getElementById('bameng-svg').addEventListener('click', () => this.elusBameng());
+        }
+    };
+
+    /* ==========================================================================
+       MINIGAME: TANGKAP TIKUS
+       ========================================================================== */
+    const Minigame = {
+        active: false,
+        score: 0,
+        timeLeft: 30,
+        timerLoop: null,
+        spawnerLoop: null,
+
+        start(type) {
+            if(type !== 'tikus') return;
+            AudioEngine.click();
+            document.getElementById('minigame-area').classList.remove('hidden');
+            this.active = true;
+            this.score = 0;
+            this.timeLeft = 30;
+            this.updateUI();
+            
+            State.stats_tracker.totalMain++;
+            State.stats.energi = Math.max(0, State.stats.energi - 10);
+            State.stats.mood += 20;
+
+            this.timerLoop = setInterval(() => {
+                this.timeLeft--;
+                this.updateUI();
+                if(this.timeLeft <= 0) this.end();
+            }, 1000);
+
+            this.spawnMouse();
+        },
+
+        spawnMouse() {
+            if(!this.active) return;
+            let area = document.getElementById('minigame-area');
+            let mouse = document.createElement('div');
+            mouse.className = 'mouse-target';
+            mouse.style.left = Math.random() * (area.offsetWidth - 40) + 'px';
+            mouse.style.top = Math.random() * (area.offsetHeight - 40) + 'px';
+            
+            mouse.onclick = (e) => {
+                e.stopPropagation();
+                AudioEngine.click();
+                this.score += 10;
+                mouse.remove();
+                this.updateUI();
+                Game.createParticle('+10', area);
+            };
+
+            area.appendChild(mouse);
+
+            let moveInt = setInterval(() => {
+                if(!mouse.parentNode) clearInterval(moveInt);
+                mouse.style.left = Math.random() * (area.offsetWidth - 40) + 'px';
+                mouse.style.top = Math.random() * (area.offsetHeight - 40) + 'px';
+            }, 600);
+
+            setTimeout(() => {
+                if(mouse.parentNode) mouse.remove();
+            }, 2000);
+
+            if(this.active) {
+                this.spawnerLoop = setTimeout(() => this.spawnMouse(), Math.random() * 800 + 400);
+            }
+        },
+
+        updateUI() {
+            document.getElementById('mg-score').innerText = this.score;
+            document.getElementById('mg-time').innerText = this.timeLeft;
+        },
+
+        end() {
+            this.stop();
+            let reward = Math.floor(this.score / 5);
+            State.wallet.coins += reward;
+            alert(`Waktu Habis! Skor: ${this.score}. Bameng dapat ${reward} Koin!`);
+            document.getElementById('minigame-area').classList.add('hidden');
+        },
+
+        stop() {
+            this.active = false;
+            clearInterval(this.timerLoop);
+            clearTimeout(this.spawnerLoop);
+            document.querySelectorAll('.mouse-target').forEach(e => e.remove());
+        }
+    };
+
+    // INIT
+    window.onload = () => Game.init();
+
+</script>
+</body>
+</html>
